@@ -1,0 +1,283 @@
+/* Absolute text baselines and artwork coordinates use the deck's 1440 × 810 point space. */
+@font-face {
+  font-family: "ITC Cheltenham Condensed";
+  src: url("../assets/fonts/itc-cheltenham-condensed.woff") format("woff");
+  ascent-override: 100%;
+  descent-override: 0%;
+  line-gap-override: 0%;
+}
+@font-face {
+  font-family: "Bricolage Grotesque 28";
+  src: url("../assets/fonts/bricolage-grotesque-28.woff") format("woff");
+  ascent-override: 100%;
+  descent-override: 0%;
+  line-gap-override: 0%;
+}
+@font-face {
+  font-family: "Rumble Brave Script";
+  src: url("../assets/fonts/rumble-brave-script.woff") format("woff");
+  ascent-override: 100%;
+  descent-override: 0%;
+  line-gap-override: 0%;
+}
+@font-face {
+  font-family: "Canva Sans";
+  src: url("../assets/fonts/canva-sans.woff") format("woff");
+  ascent-override: 100%;
+  descent-override: 0%;
+  line-gap-override: 0%;
+}
+
+:root {
+  --wine: #640810;
+  --wine-glaze: rgba(100, 8, 16, 0.56863);
+  --gold: #f8d78b;
+  --ivory: #fff9ec;
+  background: #190609;
+  color: white;
+  font-family: system-ui, sans-serif;
+}
+* { box-sizing: border-box; }
+html, body { width: 100%; height: 100%; margin: 0; overflow: hidden; }
+main {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+  height: 100dvh;
+  overflow: hidden;
+}
+button {
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+.stage {
+  position: relative;
+  width: min(100vw, 177.777778vh);
+  width: min(100vw, 177.777778dvh);
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  isolation: isolate;
+}
+.board {
+  width: 1440px;
+  height: 810px;
+  position: absolute;
+  inset: 0 auto auto 0;
+  transform-origin: top left;
+  transform: scale(var(--scale, 1));
+  background: #700f14 url("../assets/images/backgrounds/red-tartan.png") center / cover no-repeat;
+}
+.slide {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  visibility: hidden;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 360ms ease-in-out, visibility 0s linear 360ms;
+}
+.slide.current {
+  visibility: visible;
+  pointer-events: auto;
+  opacity: 1;
+  transition-delay: 0s;
+}
+.art, .wine-panel, .layers, .slide-text { position: absolute; pointer-events: none; }
+.layers, .slide-text { inset: 0; margin: 0; }
+.art { user-select: none; }
+.crop-tree { object-fit: cover; object-position: center; }
+.crop-lights { object-fit: cover; object-position: center bottom; }
+.wine-panel, .card-front { background-color: var(--wine-glaze); }
+.full-panel { inset: 0; }
+
+/* Each live text line is anchored at its original typesetting baseline. */
+.line {
+  position: absolute;
+  display: block;
+  width: max-content;
+  white-space: pre;
+  font-weight: 400;
+  font-synthesis: none;
+  line-height: 1;
+  transform-origin: left top;
+  transform: rotate(var(--angle, 0deg)) translateY(-100%);
+}
+.display-type { font-family: "ITC Cheltenham Condensed", Georgia, serif; }
+.section-title { font-size: 130.23px; letter-spacing: -5.73px; }
+.party-title { color: #b21d27; font-size: 138.71px; letter-spacing: -6.1px; }
+.theme-type {
+  font-family: "Bricolage Grotesque 28", sans-serif;
+  color: #000;
+  font-size: 27.03px;
+  letter-spacing: -.35px;
+}
+.script-type {
+  font-family: "Rumble Brave Script", cursive;
+  color: #b21d27;
+  font-size: 166.5px;
+}
+.choices {
+  position: absolute;
+  inset: 342.89px 81px auto;
+  height: 330.41px;
+  display: flex;
+  justify-content: space-between;
+}
+.choice {
+  position: relative;
+  width: 344.67px;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  appearance: none;
+}
+.numeral {
+  font: 400 144px/1 "Canva Sans", sans-serif;
+  color: rgba(255, 255, 255, .56863);
+}
+.choice:focus-visible, .arrow:focus-visible, .game-action:focus-visible {
+  outline: 3px solid var(--ivory);
+  outline-offset: 3px;
+}
+.song .card-front { transition: box-shadow 180ms, background-color 180ms; }
+.song[aria-pressed="true"] .card-front {
+  background-color: rgba(100, 8, 16, .84);
+  box-shadow: inset 0 0 0 4px var(--gold);
+}
+.song[aria-pressed="true"] .numeral { color: var(--ivory); }
+@media (hover: hover) {
+  .choice:not([aria-disabled="true"]):hover { box-shadow: inset 0 0 0 3px var(--gold); }
+}
+.charade, .song { background: transparent; perspective: 1400px; }
+.flipper, .card-face { position: absolute; inset: 0; display: block; }
+.flipper {
+  transform-style: preserve-3d;
+  transition: transform 620ms cubic-bezier(.2, .65, .25, 1);
+}
+.card-face {
+  -webkit-backface-visibility: hidden;
+  backface-visibility: hidden;
+}
+.card-back {
+  transform: rotateY(180deg);
+  display: grid;
+  place-items: center;
+  background-color: #640810;
+  box-shadow: inset 0 0 0 3px var(--gold);
+  font-family: "ITC Cheltenham Condensed", Georgia, serif;
+  font-size: 68px;
+  line-height: 1;
+  padding-bottom: .19em;
+  color: var(--ivory);
+}
+.song-title {
+  font-size: 54px;
+  line-height: 1.08;
+  overflow-wrap: anywhere;
+  text-align: center;
+  padding: 16px 18px 24px;
+}
+.song.is-revealed .flipper, .charade[aria-expanded="true"] .flipper { transform: rotateY(180deg); }
+.charade[aria-disabled="true"] { cursor: default; }
+
+nav { display: contents; }
+.arrow {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  border: 0;
+  padding: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--ivory);
+}
+.arrow::before {
+  content: "";
+  position: absolute;
+  inset: 2px;
+  background: rgba(48, 7, 11, .82);
+  border: 1px solid rgba(255, 233, 185, .65);
+  border-radius: 50%;
+}
+.arrow span {
+  width: 12px;
+  height: 12px;
+  border: solid currentColor;
+  border-width: 2px 2px 0 0;
+}
+.previous { left: max(6px, env(safe-area-inset-left)); }
+.next { right: max(6px, env(safe-area-inset-right)); }
+.previous span { transform: translateX(2px) rotate(-135deg); }
+.next span { transform: translateX(-2px) rotate(45deg); }
+.arrow:hover::before { background-color: var(--wine); }
+.arrow:disabled { visibility: hidden; }
+.game-feedback {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  bottom: max(8px, env(safe-area-inset-bottom));
+  left: 50%;
+  transform: translateX(-50%);
+  width: max-content;
+  max-width: calc(100% - 24px);
+  text-align: center;
+  pointer-events: none;
+}
+.song-status, .game-action {
+  margin: 0;
+  padding: 8px 16px;
+  border-radius: 8px;
+  border: 1px solid #ccb27b;
+  background: #410b10;
+  color: var(--ivory);
+  font: 500 .9375rem/1.35 system-ui, sans-serif;
+}
+.song-status:empty, [hidden] { display: none !important; }
+.game-action { min-height: 44px; pointer-events: auto; }
+#reveal-song { color: var(--gold); font-weight: 600; }
+@media (max-width: 650px), (max-height: 500px) {
+  .arrow { width: 44px; height: 44px; }
+  .arrow::before { inset: 6px; }
+  .arrow span { width: 10px; height: 10px; }
+  .previous { left: env(safe-area-inset-left, 0px); }
+  .next { right: env(safe-area-inset-right, 0px); }
+  .game-feedback { bottom: max(4px, env(safe-area-inset-bottom)); }
+}
+@media (orientation: portrait) {
+  .game-feedback { top: calc(50% + 28.125vw + 10px); bottom: auto; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .slide, .flipper, .song .card-front { transition-duration: 0s; transition-delay: 0s; }
+}
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+#dance-play {
+  position: absolute;
+  top: 60%;
+  left: 50%;
+  z-index: 1;
+  transform: translateX(-50%) scale(calc(1 / var(--scale, 1)));
+  transform-origin: top center;
+}
